@@ -1,0 +1,466 @@
+@charset "utf-8";
+/* =========================================================
+   pembimbing.css - SiMagang Modul Pembimbing Magang
+   Melengkapi admin.css agar tampilan seragam dengan halaman Admin.
+   ========================================================= */
+
+/* ---------- Header kanan (notifikasi + profil) ---------- */
+.header-kanan {
+    float: right;
+}
+
+.header-kanan .profil {
+    float: left;
+    text-decoration: none;
+    color: inherit;
+    padding: 2px 6px;
+    border-radius: 10px;
+}
+
+.header-kanan .profil:hover {
+    background: #F4F6FB;
+}
+
+.btn-lonceng {
+    position: relative;
+    float: left;
+    width: 38px;
+    height: 38px;
+    line-height: 38px;
+    text-align: center;
+    border-radius: 10px;
+    color: #001460;
+    background: #F4F6FB;
+    margin-right: 12px;
+    font-size: 16px;
+    text-decoration: none;
+}
+
+.btn-lonceng:hover {
+    background: #E6EAF5;
+}
+
+.lonceng-titik {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    min-width: 18px;
+    height: 18px;
+    line-height: 18px;
+    padding: 0 5px;
+    border-radius: 20px;
+    background: #D93A3A;
+    color: #FFFFFF;
+    font-size: 11px;
+    font-weight: 600;
+    text-align: center;
+}
+
+/* Badge jumlah di sidebar */
+ul.menu li a {
+    position: relative;
+}
+
+.menu-badge {
+    float: right;
+    min-width: 22px;
+    padding: 1px 7px;
+    border-radius: 20px;
+    background: #F5B700;
+    color: #001460;
+    font-size: 11px;
+    font-weight: 700;
+    text-align: center;
+    line-height: 18px;
+}
+
+ul.menu li a.aktif .menu-badge {
+    background: #001460;
+    color: #FFFFFF;
+}
+
+/* ---------- Warna status laporan ---------- */
+.lap-menunggu   { background: #FFF4D1; color: #8A6400; }
+.lap-disetujui  { background: #E7F6EE; color: #17794A; }
+.lap-ditolak    { background: #FDECEC; color: #B42828; }
+.lap-divalidasi { background: #E6EAF5; color: #001460; }
+
+.warna-menunggu   { background: #F5B700; color: #B07D00; }
+.warna-disetujui  { background: #1E9E61; color: #1E9E61; }
+.warna-divalidasi { background: #001460; color: #001460; }
+.warna-ditolak    { background: #D93A3A; color: #D93A3A; }
+
+ul.legenda li.warna-menunggu,
+ul.legenda li.warna-disetujui,
+ul.legenda li.warna-divalidasi,
+ul.legenda li.warna-ditolak {
+    background: none;
+}
+
+/* ---------- Filter chips Daftar Mahasiswa (4 tombol rata) ---------- */
+.filter-status-mhs .chip {
+    width: 24.25%;
+}
+
+/* ---------- Filter bar inline di header kartu ---------- */
+.filter-laporan-bar,
+.filter-nilai-bar {
+    float: right;
+}
+
+.filter-laporan-bar select,
+.filter-nilai-bar select {
+    display: inline-block;
+    width: auto;
+    min-width: 155px;
+    padding: 7px 10px;
+    font-size: 13px;
+    margin-left: 6px;
+}
+
+.cari-inline {
+    display: inline-block;
+    width: 220px;
+    margin-bottom: 0;
+    vertical-align: middle;
+}
+
+.cari-inline input[type="text"] {
+    padding: 7px 10px 7px 34px;
+    font-size: 13px;
+}
+
+.cari-inline i {
+    top: 10px;
+    font-size: 13px;
+}
+
+/* ---------- Daftar Mahasiswa: kartu minggu ---------- */
+.minggu-blok {
+    border: 1px solid #E3E7F0;
+    border-left: 4px solid #001460;
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin-bottom: 14px;
+    background: #FFFFFF;
+}
+
+.minggu-blok-kepala {
+    overflow: hidden;
+    margin-bottom: 10px;
+}
+
+.minggu-blok-kepala h3 {
+    float: left;
+    font-size: 15px;
+}
+
+.minggu-blok-kepala .sub {
+    float: right;
+    font-size: 12px;
+}
+
+/* ---------- Bar kembali ---------- */
+.bar-kembali {
+    overflow: hidden;
+    margin-bottom: 16px;
+}
+
+.bar-kembali .btn {
+    float: left;
+}
+
+#navAntarLaporan {
+    float: right;
+}
+
+#navAntarLaporan .btn {
+    float: none;
+    margin-left: 6px;
+}
+
+/* ---------- Detail & Approve Laporan ---------- */
+.detail-lap-kiri {
+    float: left;
+    width: 62%;
+}
+
+.detail-lap-kanan {
+    float: right;
+    width: 36%;
+}
+
+.meta-laporan {
+    background: #F4F6FB;
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin-bottom: 16px;
+    overflow: hidden;
+}
+
+.meta-laporan-kiri {
+    float: left;
+}
+
+.meta-laporan-kanan {
+    float: right;
+    text-align: right;
+}
+
+.blok-teks-laporan {
+    margin-bottom: 16px;
+}
+
+.blok-teks-laporan h3 {
+    font-size: 14px;
+    margin-bottom: 6px;
+}
+
+.blok-teks-laporan p {
+    margin: 0;
+    line-height: 1.6;
+    white-space: pre-line;
+    color: #1F2433;
+}
+
+.kotak-kendala {
+    background: #FFF8DE;
+    border-left: 4px solid #F5B700;
+    border-radius: 8px;
+    padding: 12px 14px;
+}
+
+.lampiran-box {
+    border: 1px solid #E3E7F0;
+    border-radius: 10px;
+    padding: 14px;
+    background: #FAFBFE;
+}
+
+.lampiran-baris {
+    overflow: hidden;
+}
+
+.lampiran-info {
+    float: left;
+}
+
+.lampiran-info strong {
+    display: block;
+    font-size: 14px;
+    color: #001460;
+}
+
+.lampiran-aksi {
+    float: right;
+}
+
+.lampiran-preview {
+    margin-top: 12px;
+    text-align: center;
+    background: #FFFFFF;
+    border: 1px solid #E3E7F0;
+    border-radius: 8px;
+    padding: 10px;
+}
+
+.lampiran-preview img {
+    max-width: 100%;
+    max-height: 360px;
+    border-radius: 6px;
+}
+
+.feedback-list {
+    list-style: none;
+    margin: 0 0 16px 0;
+    padding: 0;
+}
+
+.feedback-item {
+    border: 1px solid #E3E7F0;
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin-bottom: 10px;
+    background: #FAFBFE;
+}
+
+.feedback-kepala {
+    overflow: hidden;
+    margin-bottom: 6px;
+}
+
+.feedback-kepala strong {
+    font-size: 13px;
+    color: #001460;
+    margin-right: 6px;
+}
+
+.feedback-kepala .sub {
+    display: inline;
+    float: right;
+}
+
+.feedback-item p {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.5;
+    white-space: pre-line;
+}
+
+.status-verifikasi-box {
+    border-radius: 10px;
+    padding: 14px;
+    margin-bottom: 12px;
+    font-size: 14px;
+}
+
+.status-verifikasi-box.disetujui { background: #E7F6EE; color: #17794A; border: 1px solid #B7E4CC; }
+.status-verifikasi-box.ditolak   { background: #FDECEC; color: #B42828; border: 1px solid #F5C2C2; }
+.status-verifikasi-box.divalidasi{ background: #E6EAF5; color: #001460; border: 1px solid #C5CFE8; }
+
+/* Field salah untuk textarea juga */
+.form-grup.salah textarea {
+    border-color: #D93A3A;
+    background: #FFF8F8;
+}
+
+/* ---------- Input Nilai: kotak nilai akhir ---------- */
+.kotak-nilai-akhir {
+    background: #EEF1F9;
+    border: 1.5px solid #001460;
+    border-radius: 10px;
+    padding: 14px 18px;
+    margin: 4px 0 18px 0;
+    overflow: hidden;
+}
+
+.kotak-nilai-akhir div {
+    float: left;
+}
+
+.kotak-nilai-akhir strong {
+    display: block;
+    color: #001460;
+    font-size: 15px;
+}
+
+.kotak-nilai-akhir span {
+    font-size: 12px;
+    color: #6B7280;
+}
+
+.kotak-nilai-akhir output {
+    float: right;
+    font-size: 26px;
+    font-weight: 700;
+    color: #001460;
+    line-height: 38px;
+}
+
+/* ---------- Notifikasi ---------- */
+ul.daftar-notif {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+ul.daftar-notif li {
+    overflow: hidden;
+    padding: 14px 16px;
+    border: 1px solid #E3E7F0;
+    border-radius: 10px;
+    margin-bottom: 10px;
+    cursor: pointer;
+    background: #FFFFFF;
+}
+
+ul.daftar-notif li:hover {
+    background: #FAFBFE;
+}
+
+ul.daftar-notif li.belum-dibaca {
+    background: #FFF8DE;
+    border-left: 4px solid #F5B700;
+}
+
+ul.daftar-notif .ikon {
+    float: left;
+    margin-right: 12px;
+}
+
+.notif-isi {
+    overflow: hidden;
+}
+
+.notif-kepala {
+    overflow: hidden;
+    margin-bottom: 3px;
+}
+
+.notif-kepala strong {
+    float: left;
+    color: #001460;
+    font-size: 14px;
+}
+
+.notif-kepala .sub {
+    float: right;
+}
+
+.notif-isi p {
+    margin: 0;
+    font-size: 13px;
+    color: #4A5163;
+}
+
+/* ---------- Responsive ---------- */
+@media screen and (max-width: 1100px) {
+    .detail-lap-kiri,
+    .detail-lap-kanan {
+        float: none;
+        width: 100%;
+    }
+}
+
+@media screen and (max-width: 768px) {
+    .filter-laporan-bar,
+    .filter-nilai-bar {
+        float: none;
+        clear: both;
+        padding-top: 10px;
+    }
+
+    .filter-laporan-bar select,
+    .filter-nilai-bar select,
+    .cari-inline {
+        display: block;
+        width: 100%;
+        margin: 8px 0 0 0;
+    }
+
+    .meta-laporan-kiri,
+    .meta-laporan-kanan,
+    .lampiran-info,
+    .lampiran-aksi,
+    .minggu-blok-kepala h3,
+    .minggu-blok-kepala .sub,
+    .notif-kepala strong,
+    .notif-kepala .sub {
+        float: none;
+        text-align: left;
+    }
+
+    .lampiran-aksi {
+        margin-top: 10px;
+    }
+
+    #navAntarLaporan {
+        float: none;
+        margin-top: 8px;
+        clear: both;
+    }
+
+    #navAntarLaporan .btn {
+        margin: 4px 6px 0 0;
+    }
+}

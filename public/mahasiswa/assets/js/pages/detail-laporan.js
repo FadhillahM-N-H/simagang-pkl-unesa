@@ -1,36 +1,56 @@
-/* Halaman Detail Laporan (F-08, F-09): isi laporan dan komentar pembimbing */
+/* Halaman Detail Laporan (F-08, F-09): isi laporan dan komentar pembimbing/dosen */
 $(function () {
-    const id = parseInt(new URLSearchParams(window.location.search).get('id'));
-    const r = reportsData.find(x => x.id === id);
-    if (!r) {
-        $('#detail-isi').removeClass('memuat').html('<p class="kosong">Laporan tidak ditemukan. <a href="riwayat-laporan.html">Kembali ke riwayat</a></p>');
-        return;
-    }
-    $('#d-judul').text(r.judul);
+    muatDataMahasiswa(function () {
+        var id = parseInt(new URLSearchParams(window.location.search).get('id'), 10);
+        var r = reportsData.find(function (x) { return x.id === id; });
+        if (!r) {
+            $('#detail-isi').removeClass('memuat').html(
+                '<p class="kosong">Laporan tidak ditemukan. <a href="riwayat-laporan.php">Kembali ke riwayat</a></p>'
+            );
+            return;
+        }
 
-    let komentar;
-    if (r.status === 'Ditolak') {
-        komentar = '<div class="catatan bahaya"><b>Alasan penolakan</b>' + esc(r.komentar_pembimbing || '-') + '</div>';
-    } else if (r.komentar_pembimbing) {
-        komentar = '<div class="catatan"><b>Komentar pembimbing (' + esc(profil.pembimbing) + ')</b>' + esc(r.komentar_pembimbing) + '</div>';
-    } else {
-        komentar = '<div class="catatan"><b>Komentar pembimbing</b>' +
-            (r.status === 'Draft' ? 'Draft belum dikirim ke pembimbing.' : 'Belum ada komentar. Laporan menunggu pemeriksaan pembimbing.') + '</div>';
-    }
+        $('#d-judul').text(r.judul);
 
-    const aksi = ['Draft', 'Ditolak'].includes(r.status)
-        ? '<a class="btn" href="form-laporan.html?edit=' + r.id + '"><i class="fa-solid fa-pen"></i> Edit Laporan</a>'
-        : '<p class="teks-kecil" style="margin:0"><i class="fa-solid fa-lock"></i> Laporan ini terkunci dan tidak dapat diubah.</p>';
+        var komentar = '';
+        if (r.feedback && r.feedback.length > 0) {
+            komentar = r.feedback.map(function (fb) {
+                var cls = r.status === 'ditolak' ? 'catatan bahaya' : 'catatan';
+                var judulKomentar = r.status === 'ditolak'
+                    ? 'Alasan penolakan (' + esc(fb.nama_user) + ')'
+                    : 'Komentar ' + esc(fb.role_user) + ' (' + esc(fb.nama_user) + ')';
+                return '<div class="' + cls + '"><b>' + judulKomentar + '</b>' + esc(fb.komentar) + '</div>';
+            }).join('');
+        } else {
+            var pesanKosong = r.status === 'draft'
+                ? 'Draft belum dikirim ke pembimbing.'
+                : 'Belum ada komentar. Laporan menunggu pemeriksaan pembimbing.';
+            komentar = '<div class="catatan"><b>Komentar pembimbing</b>' + pesanKosong + '</div>';
+        }
 
-    $('#detail-isi').removeClass('memuat').html(`
-        <ul class="detail-info">
-            <li><span>Tanggal kegiatan</span>${fmtTgl(r.tanggal)}</li>
-            <li><span>Minggu ke</span>Minggu ${r.minggu_ke}</li>
-            <li><span>Status</span>${getBadgeHtml(r.status)}</li>
-            <li><span>Lampiran</span>${r.file_name ? '<i class="fa-solid fa-paperclip"></i> ' + esc(r.file_name) + ' (' + esc(r.file_size) + ')' : 'Tidak ada lampiran'}</li>
-        </ul>
-        <p class="sub-judul">Deskripsi pekerjaan</p><p class="detail-teks">${esc(r.deskripsi)}</p>
-        <p class="sub-judul">Kendala</p><p class="detail-teks">${esc(r.kendala || '-')}</p>
-        ${komentar}
-        <div class="detail-aksi">${aksi}</div>`);
+        var aksi = ['draft', 'ditolak'].indexOf(r.status) !== -1
+            ? '<a class="btn" href="form-laporan.php?edit=' + r.id + '"><i class="fa-solid fa-pen"></i> Edit Laporan</a>'
+            : '<p class="teks-kecil" style="margin:0"><i class="fa-solid fa-lock"></i> Laporan ini terkunci dan tidak dapat diubah.</p>';
+
+        var lampiranHtml = 'Tidak ada lampiran';
+        if (r.lampiran && r.lampiran.nama_file) {
+            var ukuran = formatUkuran(r.lampiran.ukuran);
+            lampiranHtml = '<a href="../api/mahasiswa/lampiran-unduh.php?id=' + r.lampiran.id + '" target="_blank" rel="noopener">' +
+                '<i class="fa-solid fa-paperclip"></i> ' + esc(r.lampiran.nama_file) + '</a>' +
+                (ukuran ? ' (' + esc(ukuran) + ')' : '');
+        }
+
+        $('#detail-isi').removeClass('memuat').html(
+            '<ul class="detail-info">' +
+            '<li><span>Tanggal kegiatan</span>' + fmtTgl(r.tanggal) + '</li>' +
+            '<li><span>Minggu ke</span>Minggu ' + r.minggu_ke + '</li>' +
+            '<li><span>Status</span>' + getBadgeHtml(r.status) + '</li>' +
+            '<li><span>Lampiran</span>' + lampiranHtml + '</li>' +
+            '</ul>' +
+            '<p class="sub-judul">Deskripsi pekerjaan</p><p class="detail-teks">' + esc(r.deskripsi) + '</p>' +
+            '<p class="sub-judul">Kendala</p><p class="detail-teks">' + esc(r.kendala || '-') + '</p>' +
+            komentar +
+            '<div class="detail-aksi">' + aksi + '</div>'
+        );
+    });
 });

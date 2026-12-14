@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-/** GET: seluruh data modul pembimbing (mahasiswa bimbingan, laporan, nilai) milik pembimbing yang login. */
+/** GET: seluruh data yang dibutuhkan modul Pembimbing Magang. */
 
 require __DIR__ . '/../../../bootstrap.php';
 
@@ -11,7 +11,4 @@ use App\Services\PembimbingService;
 
 $pembimbing = Auth::wajibRole('pembimbing', 'api');
 
-$data = PembimbingService::data((int) $pembimbing['id']);
-$data['pembimbing'] = ['id' => (int) $pembimbing['id'], 'nama' => $pembimbing['nama']];
-
-Response::json($data);
+Response::json(PembimbingService::data($pembimbing['id']));

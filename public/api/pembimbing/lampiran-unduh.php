@@ -1,18 +1,18 @@
 <?php
 declare(strict_types=1);
 
-/** GET: unduh atau tampilkan lampiran laporan milik mahasiswa bimbingan pembimbing yang login. */
+/** GET: unduh / tampilkan file lampiran milik mahasiswa bimbingan pembimbing. */
 
 require __DIR__ . '/../../../bootstrap.php';
 
 use App\Core\Auth;
+use App\Models\Lampiran;
 use App\Services\LaporanService;
-use App\Services\PembimbingService;
 
-$akun = Auth::wajibRole('pembimbing');
+$pembimbing = Auth::wajibRole('pembimbing');
 $id = (int) ($_GET['id'] ?? 0);
 
-$lampiran = $id > 0 ? PembimbingService::lampiran((int) $akun['id'], $id) : null;
+$lampiran = $id > 0 ? Lampiran::cariMilikPembimbing($id, $pembimbing['id']) : null;
 if (!$lampiran) {
     http_response_code(404);
     exit('Lampiran tidak ditemukan.');

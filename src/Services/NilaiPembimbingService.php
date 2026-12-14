@@ -3,106 +3,115 @@ declare(strict_types=1);
 
 namespace App\Services;
 
-/**
- * Nilai akhir dari pembimbing magang (SRS F-15), satu baris per magang.
- * Nilai akhir = rata-rata empat komponen, dihitung ulang di server.
- * Aturan angka sama dengan assets/js/pembimbing/nilai.js.
- */
+use App\Core\Database;
+use App\Core\Validator;
+use App\Models\Magang;
+use App\Models\NilaiPembimbing;
+use App\Models\Notifikasi;
+use App\Models\User;
+
+/** Input nilai pembimbing magang (F-15, SRS Bab 4.3.7 & 5.2.4). */
 final class NilaiPembimbingService
 {
-    public const KOMPONEN = [
+    private const MAKS_CATATAN = 500;
+
+    private const KOMPONEN = [
         'nilai_disiplin'         => 'Nilai kedisiplinan',
         'nilai_kerja_sama'       => 'Nilai kerja sama',
         'nilai_kemampuan_teknis' => 'Nilai kemampuan teknis',
         'nilai_inisiatif'        => 'Nilai inisiatif',
     ];
 
-    /** "85,5" atau "85.5" menjadi persen-seratus (8550); null bila bukan angka 0 sampai 100. */
-    private static function keSeratusan(string $v): ?int
-    {
-        if (!preg_match('/^\d{1,3}([.,]\d{1,2})?$/', $v)) {
-            return null;
-        }
-        $bagian = explode('.', str_replace(',', '.', $v));
-        $hasil  = (int) $bagian[0] * 100 + (int) str_pad($bagian[1] ?? '0', 2, '0');
-        return $hasil <= 10000 ? $hasil : null;
-    }
-
+    /** @return array{akhir?: float, errors?: array<string,string>} */
     public static function simpan(int $pembimbingId, array $in): array
     {
-        $magangId = (int) ($in['magang_id'] ?? 0);
-        $catatan  = trim((string) ($in['catatan'] ?? ''));
-
+        $teks = fn(string $k): string => is_string($in[$k] ?? null) ? trim($in[$k]) : '';
         $errors = [];
-        $angka  = [];
+
+        $magangId = (int) $teks('magang_id');
+        $magang = $magangId > 0 ? Magang::cari($magangId) : null;
+        if (!$magang || $magang['pembimbing_id'] !== $pembimbingId) {
+            $errors['magang_id'] = 'Pilih mahasiswa bimbingan Anda.';
+        }
+
+        $nilai = [];
         foreach (self::KOMPONEN as $kolom => $label) {
-            $v = trim((string) ($in[$kolom] ?? ''));
-            if ($v === '') {
+            $isi = str_replace(',', '.', $teks($kolom));
+            if ($isi === '') {
                 $errors[$kolom] = $label . ' wajib diisi.';
-                continue;
-            }
-            $n = self::keSeratusan($v);
-            if ($n === null) {
+            } elseif (!preg_match('/^\d{1,3}(\.\d{1,2})?$/', $isi) || (float) $isi > 100) {
                 $errors[$kolom] = $label . ' harus angka 0 sampai 100, maksimal 2 desimal.';
-                continue;
+            } else {
+                $nilai[$kolom] = (float) $isi;
             }
-            $angka[$kolom] = $n;
         }
-        if (mb_strlen($catatan) > 500) {
-            $errors['catatan'] = 'Catatan maksimal 500 karakter.';
+
+        $catatan = str_replace("\r\n", "\n", $teks('catatan'));
+        if (Validator::panjang($catatan) > self::MAKS_CATATAN) {
+            $errors['catatan'] = 'Catatan maksimal ' . self::MAKS_CATATAN . ' karakter.';
         }
+
         if ($errors) {
             return ['errors' => $errors];
         }
 
-        $db = PembimbingService::pdo();
-        $st = $db->prepare('SELECT mahasiswa_id FROM magang WHERE id = ? AND pembimbing_id = ?');
-        $st->execute([$magangId, $pembimbingId]);
-        $magang = $st->fetch(\PDO::FETCH_ASSOC);
-        if (!$magang) {
-            return ['errors' => ['magang_id' => 'Mahasiswa tidak termasuk bimbingan Anda.']];
-        }
-
-        // rata-rata dalam per-seratus, dibulatkan ke atas pada .5 (sama dengan JavaScript)
-        $akhirSeratusan = intdiv(array_sum($angka) + 2, 4);
-        $akhir = number_format($akhirSeratusan / 100, 2, '.', '');
-        $nilai = array_map(static fn(int $n): string => number_format($n / 100, 2, '.', ''), $angka);
-
-        $sekarang = date('Y-m-d H:i:s');
-        $ada = $db->prepare('SELECT id FROM nilai_pembimbing WHERE magang_id = ?');
-        $ada->execute([$magangId]);
-        $baru = !$ada->fetch();
-
-        if ($baru) {
-            $db->prepare(
-                'INSERT INTO nilai_pembimbing
-                    (magang_id, pembimbing_id, nilai_disiplin, nilai_kerja_sama, nilai_kemampuan_teknis,
-                     nilai_inisiatif, nilai_akhir, catatan, created_at, updated_at)
-                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
-            )->execute([
-                $magangId, $pembimbingId, $nilai['nilai_disiplin'], $nilai['nilai_kerja_sama'],
-                $nilai['nilai_kemampuan_teknis'], $nilai['nilai_inisiatif'], $akhir, $catatan, $sekarang, $sekarang,
-            ]);
-        } else {
-            $db->prepare(
-                'UPDATE nilai_pembimbing
-                    SET pembimbing_id = ?, nilai_disiplin = ?, nilai_kerja_sama = ?, nilai_kemampuan_teknis = ?,
-                        nilai_inisiatif = ?, nilai_akhir = ?, catatan = ?, updated_at = ?
-                  WHERE magang_id = ?'
-            )->execute([
-                $pembimbingId, $nilai['nilai_disiplin'], $nilai['nilai_kerja_sama'],
-                $nilai['nilai_kemampuan_teknis'], $nilai['nilai_inisiatif'], $akhir, $catatan, $sekarang, $magangId,
-            ]);
-        }
-
-        PembimbingService::notifikasi(
-            (int) $magang['mahasiswa_id'],
-            'Nilai pembimbing masuk',
-            'Pembimbing magang telah menyimpan nilai Anda. Nilai akhir: ' . $akhir . '.',
-            'nilai_masuk',
-            '/mahasiswa/nilai.php'
+        $akhir = self::nilaiAkhir(
+            $nilai['nilai_disiplin'],
+            $nilai['nilai_kerja_sama'],
+            $nilai['nilai_kemampuan_teknis'],
+            $nilai['nilai_inisiatif']
         );
 
+        $pdo = Database::pdo();
+        $pdo->beginTransaction();
+        try {
+            NilaiPembimbing::simpan(
+                $magangId,
+                $pembimbingId,
+                $nilai['nilai_disiplin'],
+                $nilai['nilai_kerja_sama'],
+                $nilai['nilai_kemampuan_teknis'],
+                $nilai['nilai_inisiatif'],
+                $akhir,
+                $catatan
+            );
+
+            $mhs = User::cari($magang['mahasiswa_id']);
+            $namaMhs = $mhs ? $mhs['nama'] : 'mahasiswa';
+
+            Notifikasi::buat(
+                $magang['mahasiswa_id'],
+                'Nilai Pembimbing Magang Masuk',
+                'Pembimbing magang telah memberikan nilai akhir sebesar ' . number_format($akhir, 2) . '.',
+                'nilai_masuk',
+                'nilai.php'
+            );
+            Notifikasi::buat(
+                $magang['dosen_id'],
+                'Nilai Pembimbing Magang Masuk',
+                'Pembimbing magang telah menginput nilai untuk ' . $namaMhs . ' (Nilai akhir: ' . number_format($akhir, 2) . ').',
+                'nilai_masuk',
+                '#nilai'
+            );
+
+            $pdo->commit();
+        } catch (\Throwable $e) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+            throw $e;
+        }
+
         return ['akhir' => $akhir];
+    }
+
+    /** Rata-rata 4 komponen nilai dalam per-seratus agar pembulatan konsisten dengan JS. */
+    public static function nilaiAkhir(float $disiplin, float $kerjaSama, float $kemampuanTeknis, float $inisiatif): float
+    {
+        $total = (int) round($disiplin * 100)
+               + (int) round($kerjaSama * 100)
+               + (int) round($kemampuanTeknis * 100)
+               + (int) round($inisiatif * 100);
+        return round($total / 4) / 100;
     }
 }

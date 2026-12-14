@@ -1,0 +1,136 @@
+@charset "utf-8";
+/* depan.css - halaman landing, login, dan modul yang belum tersedia.
+   Memakai warna, font, dan kelas dari admin.css (kartu, btn, form-grup). */
+
+body.halaman-depan {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.tengah {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 16px;
+}
+
+.kartu-login {
+    width: 100%;
+    max-width: 420px;
+}
+
+.login-merek {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.login-merek strong {
+    display: block;
+    font-size: 20px;
+    color: #001460;
+    line-height: 1.2;
+}
+
+.login-merek small {
+    color: #6B7280;
+    font-size: 12px;
+}
+
+.login-kembali {
+    margin: 16px 0 0 0;
+    text-align: center;
+    font-size: 13px;
+}
+
+.kartu-login .btn-penuh {
+    margin-top: 6px;
+}
+
+/* landing */
+.depan-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 32px;
+    background: #FFFFFF;
+    border-bottom: 1px solid #E3E7F1;
+}
+
+.depan-header .login-merek {
+    margin-bottom: 0;
+}
+
+.depan-isi {
+    flex: 1;
+    width: 100%;
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 32px 16px;
+}
+
+.depan-hero {
+    display: flex;
+    align-items: center;
+    gap: 32px;
+    margin-bottom: 20px;
+}
+
+.depan-hero h1 {
+    font-size: 28px;
+    line-height: 1.25;
+    margin-bottom: 12px;
+}
+
+.depan-hero p {
+    margin: 0;
+    line-height: 1.6;
+}
+
+.depan-hero img {
+    width: 280px;
+    max-width: 40%;
+}
+
+.depan-peran {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+.depan-peran .kartu {
+    flex: 1 1 220px;
+    margin-bottom: 0;
+}
+
+.depan-peran h3 {
+    margin: 12px 0 6px 0;
+    font-size: 16px;
+}
+
+.depan-peran p {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.depan-footer {
+    padding: 16px;
+    text-align: center;
+    font-size: 12px;
+    color: #6B7280;
+}
+
+.depan-footer p {
+    margin: 0;
+}
+
+@media (max-width: 768px) {
+    .depan-header { padding: 12px 16px; }
+    .depan-hero { flex-direction: column; text-align: center; }
+    .depan-hero img { max-width: 70%; }
+    .depan-hero h1 { font-size: 22px; }
+}

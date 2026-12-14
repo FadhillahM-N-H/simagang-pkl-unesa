@@ -1,0 +1,15 @@
+# Composer
+/vendor/
+
+# Konfigurasi lokal (berisi password database)
+.env
+
+# Lampiran yang diunggah mahasiswa
+/storage/uploads/*
+!/storage/uploads/.gitkeep
+
+# File sistem dan editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

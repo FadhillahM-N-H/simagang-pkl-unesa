@@ -8,6 +8,99 @@ use App\Core\Database;
 /** Tabel laporan untuk kebutuhan modul Mahasiswa, Pembimbing, dan Dosen. */
 final class Laporan
 {
+    public const STATUS_BISA_EDIT = ['draft', 'ditolak'];
+
+    /** Cari satu laporan berdasarkan ID beserta lampiran dan feedback-nya. */
+    public static function cari(int $id): ?array
+    {
+        $r = Database::query(
+            'SELECT * FROM laporan WHERE id = ?',
+            [$id]
+        )->fetch();
+
+        if (!$r) {
+            return null;
+        }
+
+        $r['lampiran'] = Database::query(
+            'SELECT id, laporan_id, nama_file, path_file, tipe_file, ukuran, created_at
+             FROM lampiran
+             WHERE laporan_id = ?
+             ORDER BY id ASC',
+            [$id]
+        )->fetchAll();
+
+        $r['feedback'] = Database::query(
+            'SELECT f.id, f.laporan_id, f.user_id, f.komentar, f.created_at,
+                    u.nama AS nama_pemberi, u.role AS role_pemberi
+             FROM feedback f
+             JOIN users u ON u.id = f.user_id
+             WHERE f.laporan_id = ?
+             ORDER BY f.created_at ASC, f.id ASC',
+            [$id]
+        )->fetchAll();
+
+        return $r;
+    }
+
+    /** Cari satu laporan milik mahasiswa tertentu (validasi kepemilikan saat edit). */
+    public static function cariMilikMahasiswa(int $laporanId, int $mahasiswaId): ?array
+    {
+        $r = Database::query(
+            'SELECT l.*
+             FROM laporan l
+             JOIN magang m ON m.id = l.magang_id
+             WHERE l.id = ? AND m.mahasiswa_id = ?',
+            [$laporanId, $mahasiswaId]
+        )->fetch();
+
+        return $r ?: null;
+    }
+
+    /** Membuat laporan harian baru dan mengembalikan ID laporan baru. */
+    public static function buat(array $data): int
+    {
+        $sekarang = date('Y-m-d H:i:s');
+        Database::query(
+            'INSERT INTO laporan (magang_id, tanggal, minggu_ke, judul, deskripsi, kendala, status, created_at, updated_at)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
+            [
+                $data['magang_id'],
+                $data['tanggal'],
+                $data['minggu_ke'],
+                $data['judul'],
+                $data['deskripsi'],
+                $data['kendala'] !== '' ? $data['kendala'] : null,
+                $data['status'],
+                $sekarang,
+                $sekarang,
+            ]
+        );
+
+        return (int) Database::pdo()->lastInsertId();
+    }
+
+    /** Memperbarui laporan berstatus draft atau ditolak. */
+    public static function perbarui(int $id, array $data): int
+    {
+        $sekarang = date('Y-m-d H:i:s');
+        return Database::query(
+            'UPDATE laporan
+             SET tanggal = ?, minggu_ke = ?, judul = ?, deskripsi = ?, kendala = ?, status = ?, updated_at = ?
+             WHERE id = ?',
+            [
+                $data['tanggal'],
+                $data['minggu_ke'],
+                $data['judul'],
+                $data['deskripsi'],
+                $data['kendala'] !== '' ? $data['kendala'] : null,
+                $data['status'],
+                $sekarang,
+                $id,
+            ]
+        )->rowCount();
+    }
+
     /** Semua laporan milik satu magang mahasiswa, termasuk daftar lampiran & feedback. */
     public static function semuaByMagang(int $magangId): array
     {

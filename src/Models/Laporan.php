@@ -5,9 +5,67 @@ namespace App\Models;
 
 use App\Core\Database;
 
-/** Tabel laporan, dibatasi pada kebutuhan modul Dosen. */
+/** Tabel laporan untuk kebutuhan modul Mahasiswa, Pembimbing, dan Dosen. */
 final class Laporan
 {
+    /** Semua laporan milik satu magang mahasiswa, termasuk daftar lampiran & feedback. */
+    public static function semuaByMagang(int $magangId): array
+    {
+        $rows = Database::query(
+            'SELECT l.id, l.magang_id, l.tanggal, l.minggu_ke, l.judul, l.deskripsi, l.kendala,
+                    l.status, l.diverifikasi_oleh, l.diverifikasi_at, l.divalidasi_oleh, l.divalidasi_at,
+                    l.created_at, l.updated_at
+             FROM laporan l
+             WHERE l.magang_id = ?
+             ORDER BY l.tanggal DESC, l.id DESC',
+            [$magangId]
+        )->fetchAll();
+
+        if (!$rows) {
+            return [];
+        }
+
+        $ids = array_column($rows, 'id');
+        $placeholders = implode(',', array_fill(0, count($ids), '?'));
+
+        $lampiranList = Database::query(
+            "SELECT id, laporan_id, nama_file, path_file, tipe_file, ukuran, created_at
+             FROM lampiran
+             WHERE laporan_id IN ($placeholders)
+             ORDER BY id ASC",
+            $ids
+        )->fetchAll();
+
+        $feedbackList = Database::query(
+            "SELECT f.id, f.laporan_id, f.user_id, f.komentar, f.created_at,
+                    u.nama AS nama_pemberi, u.role AS role_pemberi
+             FROM feedback f
+             JOIN users u ON u.id = f.user_id
+             WHERE f.laporan_id IN ($placeholders)
+             ORDER BY f.created_at ASC, f.id ASC",
+            $ids
+        )->fetchAll();
+
+        $lampiranByLaporan = [];
+        foreach ($lampiranList as $lamp) {
+            $lampiranByLaporan[(int)$lamp['laporan_id']][] = $lamp;
+        }
+
+        $feedbackByLaporan = [];
+        foreach ($feedbackList as $fb) {
+            $feedbackByLaporan[(int)$fb['laporan_id']][] = $fb;
+        }
+
+        foreach ($rows as &$row) {
+            $id = (int)$row['id'];
+            $row['lampiran'] = $lampiranByLaporan[$id] ?? [];
+            $row['feedback'] = $feedbackByLaporan[$id] ?? [];
+        }
+        unset($row);
+
+        return $rows;
+    }
+
     /** Semua laporan dari mahasiswa bimbingan seorang dosen. */
     public static function milikDosen(int $dosenId): array
     {
@@ -46,6 +104,7 @@ final class Laporan
             [$dosenId, $sekarang, $sekarang, $magangId, $mingguKe]
         )->rowCount();
     }
+
     /** Semua laporan non-draft dari mahasiswa bimbingan seorang pembimbing magang. */
     public static function milikPembimbing(int $pembimbingId): array
     {

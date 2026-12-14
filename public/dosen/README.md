@@ -1,10 +1,21 @@
 # Modul Dosen
 
-Folder ini sengaja masih kosong. Halaman modul ditaruh di sini, dengan pola yang sama seperti `public/admin/`.
+| Bagian | Berkas |
+|---|---|
+| Navbar dan navigasi Ajax | `index.php`, `assets/js/dosen/main.js`, `assets/css/dosen.css` |
+| Beranda | `pages/beranda.php`, `assets/js/dosen/beranda.js` |
+| Daftar Mahasiswa | `pages/mahasiswa.php`, `assets/js/dosen/mahasiswa.js` |
+| Input Nilai | `pages/nilai.php`, `assets/js/dosen/nilai.js` |
+| API | `public/api/dosen/` (`data.php`, `validasi.php`, `nilai-simpan.php`) |
+| Aturan bisnis | `src/Services/` (`DosenService`, `ValidasiService`, `NilaiDosenService`) |
 
-Panduan singkat:
+## Data contoh
 
-1. Mulai tiap halaman dengan `require __DIR__ . '/../../bootstrap.php';` lalu `Auth::wajibRole('dosen')`.
-2. Endpoint Ajax ditaruh di `public/api/dosen/`.
-3. Class model dan service ditaruh di `src/Models` dan `src/Services`. Tabel yang dipakai modul ini sudah ada di `database/schema.sql`.
-4. Halaman yang dituju tiap peran ada di SRS Bab 6.2 (Wireframe).
+Impor `database/seed_dosen.sql` sekali setelah `simagang_export.sql`.
+
+## Aturan
+
+- Dosen hanya melihat dan mengubah data mahasiswa bimbingannya.
+- Satu minggu bisa divalidasi bila semua laporannya berstatus disetujui (atau sudah divalidasi)
+  dan masih ada yang belum divalidasi. Laporan draft, menunggu, atau ditolak menahan minggu itu.
+- Nilai akhir = 60% laporan + 40% keaktifan, dihitung ulang di server.

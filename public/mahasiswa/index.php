@@ -4,8 +4,7 @@ declare(strict_types=1);
 require __DIR__ . '/../../bootstrap.php';
 
 use App\Core\Auth;
+use App\Core\Url;
 
-$akun = Auth::wajibRole('mahasiswa');
-$judulModul = 'Modul Mahasiswa';
-$pemilik = 'dikerjakan Ashilah Zahirah Haq';
-require __DIR__ . '/../../templates/modul-kosong.php';
+Auth::wajibRole('mahasiswa');
+Url::redirect('/mahasiswa/dashboard.php');

@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Riwayat & Progres - SiMagang UNESA</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-judul="Riwayat & Progres" data-menu="riwayat">
+    <!-- Sidebar, header, dan footer dibuat oleh assets/js/app.js -->
+    <div id="sidebar"></div>
+    <div id="overlay"></div>
+    <div id="utama">
+        <div id="header"></div>
+        <div id="konten">
+        <div class="kartu">
+            <div class="baris-filter">
+                <div class="cari"><i class="fa-solid fa-magnifying-glass"></i><input type="text" id="search-input" placeholder="Cari judul atau deskripsi kegiatan..."></div>
+                <select id="filter-minggu"><option value="all">Semua Minggu</option></select>
+            </div>
+            <div id="chip-status"></div>
+            <div class="tabel-wrap"><table class="tabel">
+                <thead><tr><th>Tanggal</th><th>Judul Kegiatan</th><th>Minggu</th><th>Status</th><th>Lampiran</th><th>Aksi</th></tr></thead>
+                <tbody id="table-body"></tbody>
+            </table></div>
+        </div>
+        </div>
+        <div id="footer"></div>
+    </div>
+    <div id="toast"></div>
+
+    <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
+    <script src="assets/js/data.js"></script>
+    <script src="assets/js/helpers.js"></script>
+    <script src="assets/js/app.js"></script>
+    <script src="assets/js/pages/riwayat-laporan.js"></script>
+</body>
+</html>

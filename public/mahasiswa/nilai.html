@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nilai PKL - SiMagang UNESA</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-judul="Nilai PKL" data-menu="nilai">
+    <!-- Sidebar, header, dan footer dibuat oleh assets/js/app.js -->
+    <div id="sidebar"></div>
+    <div id="overlay"></div>
+    <div id="utama">
+        <div id="header"></div>
+        <div id="konten">
+        <div class="baris-nilai">
+            <div class="kartu kartu-nilai"><p>Nilai Pembimbing Magang</p><strong id="n-pembimbing">-</strong></div>
+            <div class="kartu kartu-nilai"><p>Nilai Dosen</p><strong id="n-dosen">-</strong></div>
+            <div class="kartu kartu-nilai"><p>Nilai Akhir</p><strong id="n-akhir">-</strong></div>
+        </div>
+        <div id="info-nilai"></div>
+        <div class="kolom-2">
+            <div class="kartu">
+                <div class="kartu-judul"><h2>Detail Nilai Pembimbing</h2></div>
+                <div class="tabel-wrap"><table class="tabel">
+                    <thead><tr><th>Komponen</th><th>Nilai</th><th>Keterangan</th></tr></thead>
+                    <tbody id="detail-pembimbing"></tbody>
+                </table></div>
+                <div id="cat-pembimbing"></div>
+            </div>
+        </div>
+        <div class="kolom-2 kanan">
+            <div class="kartu">
+                <div class="kartu-judul"><h2>Detail Nilai Dosen</h2></div>
+                <div class="tabel-wrap"><table class="tabel">
+                    <thead><tr><th>Komponen</th><th>Nilai</th><th>Keterangan</th></tr></thead>
+                    <tbody id="detail-dosen"></tbody>
+                </table></div>
+                <div id="cat-dosen"></div>
+            </div>
+        </div>
+        <div class="clearfloat"></div>
+        </div>
+        <div id="footer"></div>
+    </div>
+    <div id="toast"></div>
+
+    <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
+    <script src="assets/js/data.js"></script>
+    <script src="assets/js/helpers.js"></script>
+    <script src="assets/js/app.js"></script>
+    <script src="assets/js/pages/nilai.js"></script>
+</body>
+</html>

@@ -3,27 +3,45 @@ declare(strict_types=1);
 
 require __DIR__ . '/../../../bootstrap.php';
 
-// Potongan halaman dimuat lewat Ajax: bila sesi habis, balas 401 (bukan halaman login).
-App\Core\Auth::wajibRole('pembimbing', 'fragmen');
+use App\Core\Auth;
+
+Auth::wajibRole('pembimbing', 'fragmen');
 ?>
-<!-- Data Nilai Mahasiswa (SRS 7.2.12): NIM, nama, program studi, nilai pembimbing, aksi input nilai -->
+<!-- Potongan halaman Data Nilai Mahasiswa (SRS Bab 6.2.12) -->
 
 <section class="kartu">
-    <div class="alat-tabel">
-        <div class="cari">
-            <i class="fa-solid fa-magnifying-glass"></i>
-            <input type="text" id="inputCari" placeholder="Cari nama atau NIM..." aria-label="Cari nama atau NIM">
+    <div class="kartu-judul">
+        <h2><i class="fa-solid fa-award"></i> Data Nilai Mahasiswa Bimbingan</h2>
+        <div class="filter-nilai-bar">
+            <div class="cari cari-inline">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text" id="cariNilaiMhs" placeholder="Cari nama atau NIM...">
+            </div>
+            <select id="filterStatusNilai" aria-label="Filter status nilai">
+                <option value="">Semua Status Nilai</option>
+                <option value="belum">Belum Dinilai</option>
+                <option value="sudah">Sudah Dinilai</option>
+            </select>
         </div>
-        <div class="filter-chip" id="filterNilai"></div>
     </div>
-    <p class="info-jumlah" id="infoJumlah"></p>
 
     <div class="tabel-wrap">
         <table class="tabel">
             <thead>
-                <tr><th>NIM</th><th>Nama Mahasiswa</th><th>Program Studi</th><th>Nilai Pembimbing</th><th>Aksi</th></tr>
+                <tr>
+                    <th>NIM</th>
+                    <th>Nama Mahasiswa</th>
+                    <th>Periode</th>
+                    <th>Disiplin</th>
+                    <th>Kerja Sama</th>
+                    <th>Teknis</th>
+                    <th>Inisiatif</th>
+                    <th>Nilai Akhir</th>
+                    <th>Status</th>
+                    <th>Aksi</th>
+                </tr>
             </thead>
-            <tbody id="tabelNilai"></tbody>
+            <tbody id="tabelNilaiMhs"></tbody>
         </table>
     </div>
 </section>

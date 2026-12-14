@@ -46,4 +46,43 @@ final class Laporan
             [$dosenId, $sekarang, $sekarang, $magangId, $mingguKe]
         )->rowCount();
     }
+    /** Semua laporan non-draft dari mahasiswa bimbingan seorang pembimbing magang. */
+    public static function milikPembimbing(int $pembimbingId): array
+    {
+        return Database::query(
+            'SELECT l.id, l.magang_id, l.tanggal, l.minggu_ke, l.judul, l.deskripsi, l.kendala,
+                    l.status, l.diverifikasi_oleh, l.diverifikasi_at, l.divalidasi_at,
+                    l.created_at, l.updated_at
+             FROM laporan l
+             JOIN magang m ON m.id = l.magang_id
+             WHERE m.pembimbing_id = ?
+             ORDER BY l.magang_id, l.minggu_ke, l.tanggal, l.id',
+            [$pembimbingId]
+        )->fetchAll();
+    }
+
+    /** Cari satu laporan milik mahasiswa bimbingan pembimbing tertentu. */
+    public static function cariMilikPembimbing(int $laporanId, int $pembimbingId): ?array
+    {
+        $r = Database::query(
+            'SELECT l.*, m.mahasiswa_id, m.pembimbing_id, m.dosen_id, m.nama_perusahaan
+             FROM laporan l
+             JOIN magang m ON m.id = l.magang_id
+             WHERE l.id = ? AND m.pembimbing_id = ?',
+            [$laporanId, $pembimbingId]
+        )->fetch();
+        return $r ?: null;
+    }
+
+    /** Verifikasi (setujui/tolak) satu laporan yang berstatus menunggu. */
+    public static function verifikasi(int $laporanId, int $pembimbingId, string $status): int
+    {
+        $sekarang = date('Y-m-d H:i:s');
+        return Database::query(
+            "UPDATE laporan
+             SET status = ?, diverifikasi_oleh = ?, diverifikasi_at = ?, updated_at = ?
+             WHERE id = ? AND status = 'menunggu'",
+            [$status, $pembimbingId, $sekarang, $sekarang, $laporanId]
+        )->rowCount();
+    }
 }

@@ -79,6 +79,14 @@ final class User
         );
     }
 
+    public static function perbaruiProfil(int $id, string $nama, string $noHp, string $nomorInduk): void
+    {
+        Database::query(
+            'UPDATE users SET nama = ?, no_hp = ?, nomor_induk = ?, updated_at = ? WHERE id = ?',
+            [$nama, $noHp, $nomorInduk, date('Y-m-d H:i:s'), $id]
+        );
+    }
+
     /** Samakan tipe data dengan yang dipakai JavaScript (angka, boolean, tanggal "T"). */
     private static function format(array $r): array
     {

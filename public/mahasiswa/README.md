@@ -1,10 +1,18 @@
 # Modul Mahasiswa
 
-Folder ini sengaja masih kosong. Halaman modul ditaruh di sini, dengan pola yang sama seperti `public/admin/`.
+Halaman dan aset modul Mahasiswa untuk sistem monitoring PKL SiMagang UNESA.
 
-Panduan singkat:
+## Halaman (`public/mahasiswa/`)
 
-1. Mulai tiap halaman dengan `require __DIR__ . '/../../bootstrap.php';` lalu `Auth::wajibRole('mahasiswa')`.
-2. Endpoint Ajax ditaruh di `public/api/mahasiswa/`.
-3. Class model dan service ditaruh di `src/Models` dan `src/Services`. Tabel yang dipakai modul ini sudah ada di `database/schema.sql`.
-4. Halaman yang dituju tiap peran ada di SRS Bab 6.2 (Wireframe).
+- `index.php`: memeriksa sesi `mahasiswa` lalu mengarahkan ke `dashboard.php`.
+- `dashboard.php`: ringkasan status laporan, progres periode & tempat PKL, laporan terbaru, dan daftar perlu revisi.
+- `form-laporan.php`: pengisian dan pengubahan laporan harian (`draft` / `menunggu`) serta unggah lampiran (`JPG`, `PNG`, `PDF`, `DOCX`, maks. 5 MB).
+- `riwayat-laporan.php`: daftar riwayat laporan dengan filter status, filter minggu, dan pencarian.
+- `detail-laporan.php`: rincian laporan, tautan unduh lampiran, serta catatan/feedback pembimbing dan dosen.
+- `nilai.php`: rekap nilai pembimbing magang, nilai dosen, dan nilai akhir.
+
+## API & Backend Terkait
+
+- Endpoint Ajax: `public/api/mahasiswa/` (`data.php`, `laporan-simpan.php`, `lampiran-unduh.php`).
+- Model & Service: `src/Models/` (`Magang.php`, `Laporan.php`, `Lampiran.php`, `Feedback.php`, `Nilai.php`) dan `src/Services/LaporanService.php`.
+- Template bersama: `templates/mahasiswa-atas.php` dan `templates/mahasiswa-bawah.php`.

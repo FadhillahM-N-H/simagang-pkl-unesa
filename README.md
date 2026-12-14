@@ -10,7 +10,7 @@ Link video presentasi: _(isi setelah diunggah ke YouTube)_
 | Anggota | NIM | Modul | Status |
 |---|---|---|---|
 | Fadhillah Muhammad Nur Hafiz | 25091397004 | Admin | Selesai: login, dashboard, kelola akun, periode dan assignment |
-| Ashilah Zahirah Haq | 25091397033 | Mahasiswa | Belum diisi |
+| Ashilah Zahirah Haq | 25091397033 | Mahasiswa | Selesai: dashboard, input/edit laporan harian, riwayat, detail, dan nilai PKL |
 | Rafif Edyna Zada Ramadhan | 25091397026 | Dosen | Belum diisi |
 | (belum ditentukan) | | Pembimbing Magang | Belum diisi |
 
@@ -37,7 +37,7 @@ Password semua akun contoh: `Simagang123`
 | Pembimbing Magang | hendra@nusantaradata.co.id |
 | Mahasiswa | andi.saputra@mhs.unesa.ac.id |
 
-Login dengan role selain Admin akan masuk ke halaman sementara "modul belum tersedia".
+Login sebagai **Admin** atau **Mahasiswa** langsung masuk ke modul masing-masing. Login dengan role **Dosen** atau **Pembimbing Magang** sementara masih masuk ke halaman "modul belum tersedia".
 
 ## Struktur folder
 
@@ -52,21 +52,23 @@ simagang-pkl-unesa/
 │   ├── admin/               shell dan halaman modul Admin (halaman dimuat dengan Ajax)
 │   │   ├── index.php
 │   │   └── pages/           dashboard, kelola-akun, tambah-akun, periode-assignment
-│   ├── mahasiswa/           kosong (halaman sementara)
+│   ├── mahasiswa/           halaman modul Mahasiswa (dashboard, form, riwayat, detail, nilai)
 │   ├── pembimbing/          kosong (halaman sementara)
 │   ├── dosen/               kosong (halaman sementara)
-│   ├── api/admin/           endpoint Ajax modul Admin (balasan JSON)
+│   ├── api/
+│   │   ├── admin/           endpoint Ajax modul Admin (balasan JSON)
+│   │   └── mahasiswa/       endpoint Ajax modul Mahasiswa (data, simpan laporan, unduh lampiran)
 │   └── assets/              css, js, img, vendor (Font Awesome dan Poppins)
-├── templates/               potongan tampilan bersama
+├── templates/               potongan tampilan bersama (modul-kosong, layout mahasiswa)
 ├── src/
 │   ├── Core/                Config, Url, Database, Session, Auth, Response, Validator
-│   ├── Models/              User, Periode, Magang
-│   └── Services/            AkunService, AssignmentService
+│   ├── Models/              User, Periode, Magang, Laporan, Lampiran, Feedback, Nilai
+│   └── Services/            AkunService, AssignmentService, LaporanService
 ├── database/
 │   ├── schema.sql           9 tabel sesuai SRS
 │   ├── seed.sql             data contoh
 │   └── simagang_export.sql  schema + seed, siap diimpor
-├── storage/uploads/         lampiran laporan (belum dipakai)
+├── storage/uploads/         lampiran bukti kegiatan laporan mahasiswa
 └── docs/                    tempat laporan
 ```
 
@@ -80,6 +82,15 @@ simagang-pkl-unesa/
 - Password disimpan sebagai hash (`password_hash`). Reset password membuat password sementara acak yang hanya tampil satu kali.
 - Semua query memakai prepared statement. Request POST membawa token CSRF. Sesi berakhir setelah 30 menit tidak aktif.
 - Akun tidak dihapus, hanya dinonaktifkan, agar datanya tetap tersimpan.
+
+## Cara kerja modul Mahasiswa
+
+- Setiap halaman (`dashboard.php`, `form-laporan.php`, `riwayat-laporan.php`, `detail-laporan.php`, `nilai.php`) diawali dengan `Auth::wajibRole('mahasiswa')` dan memakai layout bersama di `templates/mahasiswa-atas.php` serta `templates/mahasiswa-bawah.php`.
+- Data profil magang aktif, laporan, feedback, dan nilai diambil dari MySQL lewat `public/api/mahasiswa/`:
+  - `data.php` (`GET`): profil magang mahasiswa, daftar laporan beserta lampiran/feedback, nilai pembimbing, dan nilai dosen.
+  - `laporan-simpan.php` (`POST`): simpan atau ubah laporan (`draft` atau `menunggu`), termasuk unggah lampiran (`JPG`, `PNG`, `PDF`, `DOCX`, maksimal 5 MB) ke `storage/uploads/`.
+  - `lampiran-unduh.php` (`GET`): unduh/pratinjau lampiran milik mahasiswa yang sedang login.
+- Hanya laporan berstatus `draft` atau `ditolak` yang dapat diedit; validasi berjalan di browser (`assets/js/pages/form-laporan.js`) dan di server (`src/Services/LaporanService.php`) dengan token CSRF.
 
 ## Panduan menambah modul
 

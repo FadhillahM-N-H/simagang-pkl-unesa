@@ -20,6 +20,30 @@ final class Magang
         return $r ? self::format($r) : null;
     }
 
+    /** Penugasan magang aktif (atau terbaru) milik seorang mahasiswa, lengkap dengan nama periode, pembimbing, dan dosen. */
+    public static function cariAktifByMahasiswa(int $mahasiswaId): ?array
+    {
+        $r = Database::query(
+            'SELECT m.*, p.nama_periode, pb.nama AS nama_pembimbing, ds.nama AS nama_dosen
+             FROM magang m
+             JOIN periode_magang p ON p.id = m.periode_id
+             JOIN users pb ON pb.id = m.pembimbing_id
+             JOIN users ds ON ds.id = m.dosen_id
+             WHERE m.mahasiswa_id = ?
+             ORDER BY (m.status = ?) DESC, m.id DESC
+             LIMIT 1',
+            [$mahasiswaId, 'berjalan']
+        )->fetch();
+        if (!$r) {
+            return null;
+        }
+        $hasil = self::format($r);
+        $hasil['nama_periode'] = $r['nama_periode'];
+        $hasil['nama_pembimbing'] = $r['nama_pembimbing'];
+        $hasil['nama_dosen'] = $r['nama_dosen'];
+        return $hasil;
+    }
+
     /** Aturan SRS: satu mahasiswa hanya boleh punya satu assignment per periode. */
     public static function cariByMahasiswaPeriode(int $mahasiswaId, int $periodeId): ?array
     {

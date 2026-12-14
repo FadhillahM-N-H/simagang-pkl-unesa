@@ -49,6 +49,39 @@ final class Lampiran
         return $r ? self::format($r) : null;
     }
 
+    public static function cariMilikPembimbing(int $id, int $pembimbingId): ?array
+    {
+        $r = Database::query(
+            'SELECT lp.*
+             FROM lampiran lp
+             JOIN laporan l ON l.id = lp.laporan_id
+             JOIN magang m ON m.id = l.magang_id
+             WHERE lp.id = ? AND m.pembimbing_id = ?',
+            [$id, $pembimbingId]
+        )->fetch();
+        return $r ? self::format($r) : null;
+    }
+
+    /** @return array<int, array> peta laporan_id => lampiran terbaru untuk satu pembimbing */
+    public static function mapByPembimbing(int $pembimbingId): array
+    {
+        $baris = Database::query(
+            'SELECT lp.*
+             FROM lampiran lp
+             JOIN laporan l ON l.id = lp.laporan_id
+             JOIN magang m ON m.id = l.magang_id
+             WHERE m.pembimbing_id = ?
+             ORDER BY lp.id ASC',
+            [$pembimbingId]
+        )->fetchAll();
+
+        $map = [];
+        foreach ($baris as $r) {
+            $map[(int) $r['laporan_id']] = self::format($r);
+        }
+        return $map;
+    }
+
     /**
      * Simpan lampiran baru untuk laporan; mengembalikan path file lama (jika ada) untuk dibersihkan.
      * @return array{id: int, file_lama: string|null}

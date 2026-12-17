@@ -22,35 +22,58 @@ $h = fn(string $t): string => htmlspecialchars($t, ENT_QUOTES, 'UTF-8');
 </head>
 <body class="halaman-dosen">
 
-    <header class="navbar">
-        <div class="navbar-isi">
-            <a href="#beranda" class="navbar-merek">
-                <img src="../assets/img/logo-ikon-putih.svg" alt="" width="36" height="36">
-                <span>SiMagang</span>
-            </a>
-            <button type="button" id="btnHamburger" aria-label="Buka menu" aria-expanded="false" aria-controls="menuDosen">
-                <i class="fa-solid fa-bars"></i>
-            </button>
-            <nav id="menuDosen" class="navbar-menu">
-                <ul>
-                    <li><a href="#beranda" data-halaman="beranda">Beranda</a></li>
-                    <li><a href="#mahasiswa" data-halaman="mahasiswa">Daftar Mahasiswa</a></li>
-                    <li><a href="#nilai" data-halaman="nilai">Input Nilai</a></li>
-                </ul>
-                <div class="navbar-akun">
-                    <span><?= $h($dosen['nama']) ?></span>
-                    <form action="../logout.php" method="post">
-                        <input type="hidden" name="csrf" value="<?= $h(Session::csrfToken()) ?>">
-                        <button type="submit"><i class="fa-solid fa-right-from-bracket"></i> Keluar</button>
-                    </form>
-                </div>
-            </nav>
+    <aside id="sidebar">
+        <div class="brand">
+            <img src="../assets/img/logo-ikon-putih.svg" alt="Logo SiMagang" width="44" height="44">
+            <div>
+                <strong>SiMagang</strong>
+                <small>Sistem Monitoring PKL</small>
+            </div>
         </div>
-    </header>
 
-    <main id="konten"></main>
+        <p class="menu-judul">Menu Dosen</p>
+        <nav>
+            <ul class="menu">
+                <li><a href="#beranda" class="menu-link" data-halaman="beranda">
+                    <i class="fa-solid fa-house"></i> Beranda</a></li>
+                <li><a href="#mahasiswa" class="menu-link" data-halaman="mahasiswa">
+                    <i class="fa-solid fa-user-graduate"></i> Daftar Mahasiswa</a></li>
+                <li><a href="#nilai" class="menu-link" data-halaman="nilai">
+                    <i class="fa-solid fa-star"></i> Input Nilai</a></li>
+            </ul>
+        </nav>
 
-    <footer class="kaki">&copy; 2026 SiMagang &middot; Modul Dosen oleh Rafif Edyna Zada Ramadhan</footer>
+        <div class="sidebar-bawah">
+            <form action="../logout.php" method="post">
+                <input type="hidden" name="csrf" value="<?= $h(Session::csrfToken()) ?>">
+                <button type="submit" class="btn-sidebar">
+                    <i class="fa-solid fa-right-from-bracket"></i> Keluar
+                </button>
+            </form>
+        </div>
+    </aside>
+
+    <div id="overlay"></div>
+
+    <div id="utama">
+        <header id="header">
+            <button type="button" id="btnMenu" aria-label="Buka menu" aria-expanded="false" aria-controls="sidebar"><i class="fa-solid fa-bars"></i></button>
+            <h1 id="judulHalaman">Beranda</h1>
+            <div class="profil">
+                <img src="../assets/img/avatar-admin.svg" alt="" width="38" height="38">
+                <div class="profil-teks">
+                    <strong><?= $h($dosen['nama']) ?></strong>
+                    <small><?= $h($dosen['email'] ?? '') ?></small>
+                </div>
+            </div>
+        </header>
+
+        <main id="konten"></main>
+
+        <footer id="footer">
+            <p>&copy; 2026 SiMagang &middot; Modul Dosen oleh Rafif Edyna Zada Ramadhan</p>
+        </footer>
+    </div>
 
     <div id="toast" role="status"></div>
 

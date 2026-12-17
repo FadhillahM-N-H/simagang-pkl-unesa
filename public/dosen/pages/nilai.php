@@ -6,7 +6,6 @@ require __DIR__ . '/../../../bootstrap.php';
 // Potongan halaman dimuat lewat Ajax: bila sesi habis, balas 401.
 App\Core\Auth::wajibRole('dosen', 'fragmen');
 ?>
-<h1 class="judul-halaman">Input Nilai</h1>
 
 <div class="dua-kolom terbalik">
     <section class="kartu">

@@ -2,7 +2,7 @@
 
 | Bagian | Berkas |
 |---|---|
-| Navbar dan navigasi Ajax | `index.php`, `assets/js/dosen/main.js`, `assets/css/dosen.css` |
+| Sidebar dan navigasi Ajax | `index.php`, `assets/js/dosen/main.js`, `assets/css/dosen.css` |
 | Beranda | `pages/beranda.php`, `assets/js/dosen/beranda.js` |
 | Daftar Mahasiswa | `pages/mahasiswa.php`, `assets/js/dosen/mahasiswa.js` |
 | Input Nilai | `pages/nilai.php`, `assets/js/dosen/nilai.js` |

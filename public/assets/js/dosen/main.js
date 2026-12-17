@@ -1,6 +1,6 @@
 /* =========================================================
    main.js - Modul Dosen
-   Navbar, navigasi Ajax (berdasarkan #hash), dan fungsi bantu.
+   Sidebar, navigasi Ajax (berdasarkan #hash), dan fungsi bantu.
    ========================================================= */
 
 var HALAMAN = {
@@ -88,10 +88,14 @@ function validasiMinggu(tombol, sesudah) {
         });
 }
 
-function tutupMenu() {
-    $("#menuDosen").removeClass("terbuka");
-    $("#btnHamburger").attr({ "aria-expanded": "false", "aria-label": "Buka menu" })
-        .find("i").attr("class", "fa-solid fa-bars");
+function aturSidebar(buka) {
+    $("#sidebar").toggleClass("terbuka", buka);
+    $("#overlay").toggleClass("tampil", buka);
+    $("#btnMenu").attr("aria-expanded", String(buka));
+}
+
+function tutupSidebar() {
+    aturSidebar(false);
 }
 
 function bukaHalaman() {
@@ -99,10 +103,11 @@ function bukaHalaman() {
     if (!HALAMAN.hasOwnProperty(nama)) nama = "beranda";
     var nomor = ++permintaan;
 
-    $(".navbar-menu a").removeClass("aktif").removeAttr("aria-current");
-    $('.navbar-menu a[data-halaman="' + nama + '"]').addClass("aktif").attr("aria-current", "page");
+    $(".menu-link").removeClass("aktif").removeAttr("aria-current");
+    $('.menu-link[data-halaman="' + nama + '"]').addClass("aktif").attr("aria-current", "page");
+    $("#judulHalaman").text(HALAMAN[nama].judul);
     document.title = HALAMAN[nama].judul + " | SiMagang Dosen";
-    tutupMenu();
+    tutupSidebar();
     $("#konten").html('<p class="memuat"><i class="fa-solid fa-spinner fa-spin"></i> Memuat halaman...</p>');
 
     // potongan halaman dan data diambil bersamaan, ditampilkan setelah keduanya siap
@@ -123,15 +128,10 @@ function bukaHalaman() {
 $(function () {
     $.ajaxSetup({ headers: { "X-CSRF-Token": window.DOSEN_LOGIN.csrf } });
 
-    $("#btnHamburger").on("click", function () {
-        var buka = !$("#menuDosen").hasClass("terbuka");
-        if (!buka) return tutupMenu();
-        $("#menuDosen").addClass("terbuka");
-        $(this).attr({ "aria-expanded": "true", "aria-label": "Tutup menu" }).find("i").attr("class", "fa-solid fa-xmark");
-    });
-    $(".navbar-menu a").on("click", tutupMenu);
-    $(document).on("keydown", function (e) { if (e.key === "Escape") tutupMenu(); });
-    $(document).on("click", function (e) { if (!$(e.target).closest(".navbar").length) tutupMenu(); });
+    $("#btnMenu").on("click", function () { aturSidebar(true); });
+    $("#overlay").on("click", tutupSidebar);
+    $(".menu-link").on("click", tutupSidebar);
+    $(document).on("keydown", function (e) { if (e.key === "Escape") tutupSidebar(); });
 
     $(window).on("hashchange", bukaHalaman);
     bukaHalaman();

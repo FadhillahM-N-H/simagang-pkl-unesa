@@ -9,4 +9,3 @@ Dokumen pendukung UAS Pemrograman Web, D4 Manajemen Informatika 2025 kelas A, ke
 | `database/` | `simagang_export_lengkap.sql` (skema + data contoh lengkap, siap impor) dan `kamus-data.md` (kamus data 9 tabel) |
 | `api/` | `dokumentasi-api.md`: seluruh endpoint, parameter, dan aturan |
 | `panduan/` | `panduan-instalasi.md` dan `panduan-pengguna.md` (akun contoh, fitur per aktor, urutan demo) |
-| `video/` | Pembagian tugas video presentasi dan script Anggota 2 |
